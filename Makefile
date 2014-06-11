@@ -1,17 +1,15 @@
 all: vidctest
 
-vidctest: queue.o message_queue.o decoder_driver_test.o
-	arm-linux-gnueabihf-gcc -pthread queue.o message_queue.o decoder_driver_test.o -o vidctest
+SRC=queue.c message_queue.c decoder_driver_test.c
+OBJ=$(patsubst %.c,%.o,$(SRC))
+CC = $(CROSS_COMPILE)gcc
 
-queue.o:
-	arm-linux-gnueabihf-gcc -c queue.c
+vidctest: $(OBJ)
+	$(CC) -pthread $^ -o $@
 
-message_queue.o:
-	arm-linux-gnueabihf-gcc -c message_queue.c
-
-decoder_driver_test.o:
-	arm-linux-gnueabihf-gcc -c decoder_driver_test.c
+%.o: %.c
+	$(CC) -c -o $@ $<
 
 clean:
-	-rm -f *.o
+	-rm -f $(OBJ)
 	-rm -f vidctest
