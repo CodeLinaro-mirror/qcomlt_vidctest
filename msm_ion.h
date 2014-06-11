@@ -18,7 +18,7 @@
  ****************************************************************************/
 #ifndef _LINUX_MSM_ION_H
 #define _LINUX_MSM_ION_H
-#include <linux/ion.h>
+#include "ion.h"
 #define ION_HEAP_TYPE_MSM_START (ION_HEAP_TYPE_CUSTOM + 1)
 /* WARNING: DO NOT EDIT, AUTO-GENERATED CODE - SEE TOP FOR INSTRUCTIONS */
 #define ION_HEAP_TYPE_IOMMU (ION_HEAP_TYPE_MSM_START)

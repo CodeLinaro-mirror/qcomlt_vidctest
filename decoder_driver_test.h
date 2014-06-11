@@ -32,10 +32,18 @@ ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <sys/ioctl.h>
 #include <sys/mman.h>
 #include <inttypes.h>
-#include <linux/msm_vidc_dec.h>
+#include "msm_vidc_dec.h"
+#include "msm_ion.h"
 #include <pthread.h>
 #include <semaphore.h>
 #include <stdio.h>
+
+struct vdec_ion
+{
+    int ion_device_fd;
+    struct ion_fd_data fd_ion_data;
+    struct ion_allocation_data ion_alloc_data;
+};
 
 struct video_decoder_context
 {
@@ -44,11 +52,14 @@ struct video_decoder_context
     struct vdec_picsize           video_resoultion;
     struct vdec_allocatorproperty input_buffer;
     struct vdec_allocatorproperty output_buffer;
-    struct vdec_bufferpayload     **ptr_inputbuffer;
-    struct vdec_bufferpayload     **ptr_outputbuffer;
-    struct vdec_output_frameinfo  **ptr_respbuffer;
+    struct vdec_bufferpayload     *ptr_inputbuffer;
+    struct vdec_bufferpayload     *ptr_outputbuffer;
+    struct vdec_output_frameinfo  *ptr_respbuffer;
     struct video_queue_context    queue_context;
     int                           video_driver_fd;
+
+    struct vdec_ion *ip_buf_ion_info;
+    struct vdec_ion *op_buf_ion_info;
 
     FILE * inputBufferFile;
     FILE * outputBufferFile;
