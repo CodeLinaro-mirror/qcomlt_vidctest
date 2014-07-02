@@ -45,6 +45,15 @@ struct vdec_ion
     struct ion_allocation_data ion_alloc_data;
 };
 
+struct h264_mv_buffer{
+        unsigned char* buffer;
+        int size;
+        int count;
+        int pmem_fd;
+        int offset;
+    };
+struct h264_mv_buffer h264_mv_buff;
+
 struct video_decoder_context
 {
     enum vdec_codec               decoder_format;
@@ -61,8 +70,12 @@ struct video_decoder_context
     struct vdec_ion *ip_buf_ion_info;
     struct vdec_ion *op_buf_ion_info;
 
+    struct vdec_ion h264_mv;
+
     FILE * inputBufferFile;
     FILE * outputBufferFile;
+
+    unsigned disable_dmx;
 
     pthread_t videothread_id;
     pthread_t asyncthread_id;
