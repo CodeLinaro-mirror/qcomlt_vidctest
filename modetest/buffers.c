@@ -1028,9 +1028,9 @@ ion_allocate_buffer(unsigned int width, unsigned int height)
    size  = ALIGN(pitch * height, 0x1000);
 
    alloc_data.len = size;
-   alloc_data.flags = ION_HEAP(ION_IOMMU_HEAP_ID);
+   alloc_data.flags = ION_HEAP_TYPE_DMA_MASK;
    alloc_data.align = 0x1000; // 2048;
-   //alloc_data.heap_mask = 0x2000000;
+   alloc_data.heap_mask = 0x2000000;
 
    rc = ioctl(ion_devicefd, ION_IOC_ALLOC, &alloc_data);
    if (rc || !alloc_data.handle) {
