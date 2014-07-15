@@ -1257,8 +1257,9 @@ static void* video_thread (void *context)
           if (data_len == 0)
           {
             DEBUG_PRINT ("\n End of stream reached");
-            sem_post (&decode_context->sem_synchronize);
-            break;
+            frameinfo.flags |= VDEC_BUFFERFLAG_EOS;
+  //          sem_post (&decode_context->sem_synchronize);
+  //          break;
           }
 
           frameinfo.bufferaddr = tempbuffer->bufferaddr;
