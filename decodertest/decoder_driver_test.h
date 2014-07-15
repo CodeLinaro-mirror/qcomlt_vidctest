@@ -37,6 +37,15 @@ ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <pthread.h>
 #include <semaphore.h>
 #include <stdio.h>
+#include <libavformat/avformat.h>
+#include <libavcodec/avcodec.h>
+
+struct demux {
+AVFormatContext *afc;
+AVStream *st;
+AVCodecContext *cc;
+AVBitStreamFilterContext *bsf;
+};
 
 struct vdec_ion
 {
@@ -76,6 +85,7 @@ struct video_decoder_context
     FILE * outputBufferFile;
 
     unsigned disable_dmx;
+    struct demux *demux_data;
 
     pthread_t videothread_id;
     pthread_t asyncthread_id;

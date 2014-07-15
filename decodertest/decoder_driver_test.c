@@ -41,17 +41,19 @@ ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 /************************************************************************/
 #define MEM_HEAP_ID ION_CP_MM_HEAP_ID
 
-static int Code_type;
+static int Codec_type;
 static int total_frames = 0;
-static unsigned int header_code = 0;
+static unsigned int header_code = 0,file_type=0;
 static pthread_mutex_t read_lock;
 int reconfig =0;
+int count =0;
 static unsigned int read_frame ( unsigned char *dataptr,unsigned int length,
                                  FILE * inputBufferFile
                                 );
 static int Read_Buffer_From_DAT_File( unsigned char *dataptr, unsigned int length,
                                       FILE * inputBufferFile
                                      );
+static unsigned int read_frame_from_container(unsigned char *dataptr,unsigned int length,struct demux *demux_ptr);
 
 static unsigned clp2(unsigned x)
 {
@@ -66,17 +68,80 @@ static unsigned clp2(unsigned x)
 static void* video_thread (void *);
 static void* async_thread (void *);
 int m_vdec_ion_devicefd;
+static AVFormatContext *open_file(const char *filename)
+{
+  AVFormatContext *afc= avformat_alloc_context();
+  int err = avformat_open_input(&afc,filename, NULL,NULL);
+  printf("\navformat_open_input completed:\n");
+  if (!err)
+    err = avformat_find_stream_info(afc,NULL);
+  if (err < 0) {
+    printf("\n%s: lavf error %d\n", filename, err);
+    exit(1);
+  }
+  //dump_format(afc, 0, filename, 0);
+  printf("\nopen_file Exit:\n");
+  return afc;
+}/* open_file */
+
+static AVStream *find_stream(AVFormatContext *afc1)
+{
+  AVStream *st = NULL;
+  unsigned int i;
+  printf("\nfind-stream Entered:\n");
+  for (i = 0; i < afc1->nb_streams; i++) {
+    if (afc1->streams[i]->codec->codec_type == AVMEDIA_TYPE_VIDEO && !st)
+      st = afc1->streams[i];
+    else
+      afc1->streams[i]->discard = AVDISCARD_ALL;
+  }
+  printf("\nfind-stream Exit:\n");
+  return st;
+}/* find_stream*/
+
+void usage(char *name)
+{
+
+  printf("\n\nWelcome!! Test of A-Family Qualcomm video decoder.\n\n");
+  printf("\t-h, --help: Print this help and exit.\n");
+
+  printf("\n\nfile_type 1 for container file, \n\t 2 for bit stream file \n");
+
+  printf("\n\nFor video container file Usage: %s <file_type> <H264_INFILE>\n", name);
+  printf("\nEx: %s 1 xyz.3gp\n", name);
+
+  printf("\n\nFor mp4 bit sream file Usage: %s <file_type> <bitstream_file> <decoder_format> <frame_width> <frame_height>\n", name);
+  printf("\nEx: %s 2 mp4-input-bitstream.m4v m4v 800 480\n", name);
+
+  printf("\n\nFor H264 bit sream file Usage: %s <file_type> <bitstream_file> <decoder_format> <frame_width> <frame_height>\n", name);
+  printf("\nEx: %s 2 h264-input-bitstream.264 264 800 480\n", name);
+
+  printf("\n\nOut put will be generated in output.yuv in the same folder\n");
+}/* usage*/
 
 /* Control starts from here */
 int main (int argc, char **argv)
 {
   struct video_decoder_context *decoder_context = NULL;
-  char *file_name = NULL;
+  char *file_name = NULL,*decoder_format = NULL;
   FILE *file_ptr = NULL;
   int temp1 =0,temp2 =0;
   int error = 1;
   unsigned int i = 0,type=0;
   reconfig = 0;
+
+  if(argc == 1)
+  {
+    printf("\nInvalid args, plz refer help\n");
+    usage(argv[0]);
+    exit(0);
+  }
+  for (i = 1; i < argc; i++) {
+    if (!strcmp(argv[i], "-h") || !strcmp(argv[i], "--help")) {
+      usage(argv[0]);
+      exit(0);
+    }
+  }
 
   memset(&h264_mv_buff,0,sizeof(struct h264_mv_buffer));
   /* Allocate memory for the decode context */
@@ -90,15 +155,118 @@ int main (int argc, char **argv)
   decoder_context->inputBufferFile = NULL;
   decoder_context->video_driver_fd = -1;
 
-  /* Open input file and store in decode context */
-  file_name = argv [1];
-  file_ptr = fopen (file_name,"rb");
-  if (file_ptr == NULL)
+  file_type = atoi(argv [1]);
+  if(file_type < 1 ||file_type > 2  )
   {
-    DEBUG_PRINT("\n File is not located ");
-    return -1;
+     printf("\nfile_type invalid arg\n");
+     usage(argv[0]);
+     exit(0);
   }
-  decoder_context->inputBufferFile = file_ptr;
+
+  if(file_type == 1)
+  {
+    if(argc != 3)
+    {
+      printf("\nInvalid args, plz refer help\n");
+      usage(argv[0]);
+      exit(0);
+    }
+    else
+    {
+      /* Open input file and store in decode context */
+      file_name = argv [2];
+
+      /* header parsing */
+      // Register all formats and codecs
+      av_register_all();
+      avcodec_register_all();
+      printf("\nregistered all:");
+      if(file_name != NULL)
+      {
+        AVFormatContext *afc = open_file(file_name);
+	AVStream *st = find_stream(afc);
+	AVCodecContext *cc = st->codec;
+	AVBitStreamFilterContext *bsf = NULL;
+        int size,width=0,height=0;
+        AVPacket pk = {};
+
+	printf("\nopen_stream Entered:\n");
+	if (cc->codec_id != CODEC_ID_H264) {
+	  printf("could not open '%s': unsupported codec %d", file_name, cc->codec_id);
+	  return -1;
+	}
+	if (cc->extradata && cc->extradata_size > 0 && cc->extradata[0] == 1) {
+	  printf("initializing bitstream filter");
+	  bsf = av_bitstream_filter_init("h264_mp4toannexb");
+	  if (!bsf) {
+	    printf("could not open '%s': failed to initialize bitstream filter", file_name);
+	    return -1;
+	  }
+	}
+	decoder_context->video_resoultion.frame_width = cc->width;
+	decoder_context->video_resoultion.frame_height = cc->height;
+
+	decoder_context->demux_data = (struct demux*)malloc(sizeof(struct demux));
+	decoder_context->demux_data->afc = afc;
+	decoder_context->demux_data->cc = cc;
+	decoder_context->demux_data->st = st;
+	decoder_context->demux_data->bsf = bsf;
+
+        if(cc->codec_id == 28)
+        {
+          DEBUG_PRINT("\n codec format VDEC_CODECTYPE_H264 ");
+          decoder_context->decoder_format = VDEC_CODECTYPE_H264;
+          Codec_type = VDEC_CODECTYPE_H264;
+        }
+        size = cc->width * cc->height;
+        printf("\nopen_stream cc->codec_id:%d\n",cc->codec_id);
+        printf("\nopen_stream width:%d , height = %d\n",cc->width,cc->height);
+      }
+    }
+  }/*if(file_type == 1) */
+  else if(file_type == 2)
+  {
+    if(argc != 6)
+    {
+      printf("\nInvalid args, plz refer help\n");
+      usage(argv[0]);
+      exit(0);
+    }
+    else
+    {
+      /* Open input file and store in decode context */
+      file_name = argv [2];
+      file_ptr = fopen (file_name,"rb");
+      if (file_ptr == NULL)
+      {
+        DEBUG_PRINT("\n Input File is not located ");
+        return -1;
+      }
+      decoder_context->inputBufferFile = file_ptr;
+
+      decoder_format = argv[3];
+      if(!strcmp(decoder_format,"m4v"))
+      {
+        decoder_context->decoder_format = VDEC_CODECTYPE_MPEG4;
+        DEBUG_PRINT("\n codec format VDEC_CODECTYPE_MPEG4");
+        Codec_type = VDEC_CODECTYPE_MPEG4;
+      }
+      else if(!strcmp(decoder_format,"264"))
+      {
+        DEBUG_PRINT("\n codec format VDEC_CODECTYPE_H264 ");
+        decoder_context->decoder_format = VDEC_CODECTYPE_H264;
+        Codec_type = VDEC_CODECTYPE_H264;
+      }
+      else
+      {
+        printf("\nInvalid args, plz refer help\n");
+        usage(argv[0]);
+        exit(0);
+      }
+      decoder_context->video_resoultion.frame_width = atoi(argv [4]);
+      decoder_context->video_resoultion.frame_height = atoi(argv [5]);
+    }
+  }
 
   /*Open output file and store in decode context*/
   file_ptr = fopen ("output.yuv","wb");
@@ -118,44 +286,22 @@ int main (int argc, char **argv)
         return -1;
     }
 
-   /*As of now decoder type,frame_height and frame_width are hardcoded */
-   type = atoi(argv [2]);
-   if(type == 1)
-   {
-    decoder_context->decoder_format = VDEC_CODECTYPE_MPEG4;
-    DEBUG_PRINT("\n codec format VDEC_CODECTYPE_MPEG4");
-    Code_type = VDEC_CODECTYPE_MPEG4;
-    }
-   else if(type == 2)
-   {
-    DEBUG_PRINT("\n codec format VDEC_CODECTYPE_H264 ");
-    decoder_context->decoder_format = VDEC_CODECTYPE_H264;
-    Code_type = VDEC_CODECTYPE_H264;
-    }
- //  Code_type = atoi(argv [3]);
-   decoder_context->video_resoultion.frame_height = atoi(argv [3]);
-   decoder_context->video_resoultion.frame_width = atoi(argv [4]);
+  /* All the inputs are all right now, start the decode */
+  if ( error != -1 && (init_decoder (decoder_context) == -1 ))
+  {
+    DEBUG_PRINT("\n Init decoder fails ");
+    error = -1;
+  }
+  DEBUG_PRINT("\n Decoder Initialized successfull");
 
-
-   /* All the inputs are all right now, start the decode */
-
-   if ( error != -1 && (init_decoder (decoder_context) == -1 ))
-   {
-      DEBUG_PRINT("\n Init decoder fails ");
-      error = -1;
-   }
-    DEBUG_PRINT("\n Decoder Initialized successfull");
-
-
-   /*Allocate input and output buffers*/
-   if (error != -1 && (ion_allocate_buffer(VDEC_BUFFER_TYPE_INPUT,
+  /*Allocate input and output buffers*/
+  if (error != -1 && (ion_allocate_buffer(VDEC_BUFFER_TYPE_INPUT,
                       decoder_context)== -1))
-   {
-     DEBUG_PRINT("\n Error in input Buffer allocation");
-     error = -1;
-   }
-
-   if (error != -1 && (ion_allocate_buffer(VDEC_BUFFER_TYPE_OUTPUT,
+  {
+    DEBUG_PRINT("\n Error in input Buffer allocation");
+    error = -1;
+  }
+  if (error != -1 && (ion_allocate_buffer(VDEC_BUFFER_TYPE_OUTPUT,
                       decoder_context)== -1))
    {
      DEBUG_PRINT("\n Error in output Buffer allocation");
@@ -179,16 +325,19 @@ int main (int argc, char **argv)
   pthread_join( decoder_context->videothread_id, NULL);
   DEBUG_PRINT("\n Threads are finished with proce\n");
 
-   if (error != -1)
-   {
-     DEBUG_PRINT ("\n\n Total Number of frames decoded %d\n",total_frames);
+  printf("\nopen_stream cc->codec_id:%d\n",decoder_context->demux_data->cc->codec_id);
+  printf("\nopen_stream width:%d , height = %d\n",decoder_context->demux_data->cc->width,decoder_context->demux_data->cc->height);
+  printf("\nthe total number of frames are : %d\n",count);
 
-     /* Decoding is completed,now we need to de-initialize the decoder */
-     DEBUG_PRINT("\n De-init the decoder Enter");
-     if ((deinit_decoder (decoder_context) == -1))
-     {
-       error = -1;
-     }
+  if (error != -1)
+  {
+    DEBUG_PRINT ("\n\n Total Number of frames decoded %d\n",total_frames);
+    /* Decoding is completed,now we need to de-initialize the decoder */
+    DEBUG_PRINT("\n De-init the decoder Enter");
+    if ((deinit_decoder (decoder_context) == -1))
+    {
+      error = -1;
+    }
 
     (void)free_buffer (VDEC_BUFFER_TYPE_INPUT,decoder_context);
     (void)free_buffer (VDEC_BUFFER_TYPE_OUTPUT,decoder_context);
@@ -743,9 +892,21 @@ int start_decoding (struct video_decoder_context *decode_context)
   i = 0;
   while (i < decode_context->input_buffer.mincount)
   {
+  /* read data from container file */
+  if(file_type == 1)
+  {
+    data_len = read_frame_from_container(decode_context->ptr_inputbuffer [i].bufferaddr,\
+                       decode_context->ptr_inputbuffer [i].buffer_len,decode_context->demux_data);
+
+  }
+  else if(file_type == 2) /* read data from bitstream */
+  {
     data_len = read_frame ( decode_context->ptr_inputbuffer [i].bufferaddr,
                        decode_context->ptr_inputbuffer [i].buffer_len,
              decode_context->inputBufferFile);
+  }
+
+
     if (data_len == 0)
     {
       DEBUG_PRINT("\n Length is zero error");
@@ -1079,10 +1240,19 @@ static void* video_thread (void *context)
             break;
           }
           DEBUG_PRINT("\n buffaddr in INPUT_BUF_DONE : %p",tempbuffer->bufferaddr);
-          data_len = read_frame ( tempbuffer->bufferaddr,
+          if(file_type == 1)
+	  {
+	     data_len = read_frame_from_container(tempbuffer->bufferaddr,\
+                       tempbuffer->buffer_len,decode_context->demux_data);
+	  }
+          else if(file_type == 2)
+	  {
+           data_len = read_frame ( tempbuffer->bufferaddr,
                         tempbuffer->buffer_len,
                         decode_context->inputBufferFile
                      );
+
+          }
 
           if (data_len == 0)
           {
@@ -1315,7 +1485,43 @@ static void* async_thread (void *context)
   }
 }
 
+static unsigned int read_frame_from_container(unsigned char *dataptr, unsigned int length,struct demux *demux_ptr)
+{
+  AVPacket pk = {};
+  int size = demux_ptr->cc->width * demux_ptr->cc->height;
 
+  while (!av_read_frame(demux_ptr->afc, &pk)) {
+    count++;
+    if (pk.stream_index == demux_ptr->st->index) {
+      uint8_t *buf;
+      int bufsize;
+      if (demux_ptr->bsf) {
+        int ret;
+        ret = av_bitstream_filter_filter(demux_ptr->bsf, demux_ptr->cc,
+					NULL, &buf, &bufsize, pk.data, pk.size, 0);
+        if (ret < 0) {
+          printf("bsf error: %d", ret);
+          return 0;
+        }
+        } else {
+          buf = pk.data;
+          bufsize = pk.size;
+        }
+        if (bufsize > size)
+        {
+            bufsize = size;
+            printf("\nprasanth BUFSIZE :%d , size:%d",bufsize,size);
+        }
+        memcpy(dataptr, buf, bufsize);
+        if (demux_ptr->bsf)
+            av_free(buf);
+        av_free_packet(&pk);
+        return bufsize;
+      }
+      av_free_packet(&pk);
+    }
+  return 0;
+}
 static unsigned int read_frame (unsigned char *dataptr, unsigned int length,
                                 FILE * inputBufferFile)
 {
@@ -1331,7 +1537,7 @@ static unsigned int read_frame (unsigned char *dataptr, unsigned int length,
     return 0;
   }
 
-  if (Code_type == VDEC_CODECTYPE_MPEG4)
+  if (Codec_type == VDEC_CODECTYPE_MPEG4)
   {
     /* Start of Critical Section*/
     pthread_mutex_lock(&read_lock);
@@ -1395,7 +1601,7 @@ static unsigned int read_frame (unsigned char *dataptr, unsigned int length,
       return 0;
     }
   }
-  else if (Code_type == VDEC_CODECTYPE_H264)
+  else if (Codec_type == VDEC_CODECTYPE_H264)
   {
     /* Start of Critical Section*/
     pthread_mutex_lock(&read_lock);
@@ -1465,7 +1671,7 @@ static unsigned int read_frame (unsigned char *dataptr, unsigned int length,
   }
   else
   {
-    DEBUG_PRINT ("\n else part of the Inside the readframe Code_type : %d",Code_type);
+    DEBUG_PRINT ("\n else part of the Inside the readframe Codec_type : %d",Codec_type);
     readOffset = Read_Buffer_From_DAT_File(dataptr,length,inputBufferFile);
     if (total_frames == 0)
     {
