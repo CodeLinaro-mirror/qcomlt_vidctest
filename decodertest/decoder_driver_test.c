@@ -57,13 +57,13 @@ static unsigned int read_frame_from_container(unsigned char *dataptr,unsigned in
 
 static unsigned clp2(unsigned x)
 {
-        x = x - 1;
-        x = x | (x >> 1);
-        x = x | (x >> 2);
-        x = x | (x >> 4);
-        x = x | (x >> 8);
-        x = x | (x >>16);
-        return x + 1;
+  x = x - 1;
+  x = x | (x >> 1);
+  x = x | (x >> 2);
+  x = x | (x >> 4);
+  x = x | (x >> 8);
+  x = x | (x >>16);
+  return x + 1;
 }
 static void* video_thread (void *);
 static void* async_thread (void *);
@@ -281,10 +281,10 @@ int main (int argc, char **argv)
   /* Open ion drive for memory allocations */
   m_vdec_ion_devicefd = open ("/dev/ion", O_RDONLY);
 
-    if (m_vdec_ion_devicefd < 0) {
-        DEBUG_PRINT("\nERROR: ION Device open() Failed -------- ");
-        return -1;
-    }
+  if (m_vdec_ion_devicefd < 0) {
+    DEBUG_PRINT("\nERROR: ION Device open() Failed -------- \n");
+    return -1;
+  }
 
   /* All the inputs are all right now, start the decode */
   if ( error != -1 && (init_decoder (decoder_context) == -1 ))
@@ -303,22 +303,22 @@ int main (int argc, char **argv)
   }
   if (error != -1 && (ion_allocate_buffer(VDEC_BUFFER_TYPE_OUTPUT,
                       decoder_context)== -1))
-   {
-     DEBUG_PRINT("\n Error in output Buffer allocation");
-     error = -1;
-   }
+  {
+    DEBUG_PRINT("\n Error in output Buffer allocation");
+    error = -1;
+  }
 
-   if (error != -1 && (start_decoding (decoder_context) == -1))
-   {
-     DEBUG_PRINT("\n Error in start decoding call");
-     error = -1;
-   }
+  if (error != -1 && (start_decoding (decoder_context) == -1))
+  {
+    DEBUG_PRINT("\n Error in start decoding call");
+    error = -1;
+  }
 
-   if (error != -1 && (stop_decoding (decoder_context) == -1))
-   {
-     DEBUG_PRINT("\n Error in stop decoding call");
-     error = -1;
-   }
+  if (error != -1 && (stop_decoding (decoder_context) == -1))
+  {
+    DEBUG_PRINT("\n Error in stop decoding call");
+    error = -1;
+  }
    
   DEBUG_PRINT("\n  waiting for threads to join \n");
   pthread_join( decoder_context->asyncthread_id, NULL);
@@ -327,7 +327,6 @@ int main (int argc, char **argv)
 
   printf("\nopen_stream cc->codec_id:%d\n",decoder_context->demux_data->cc->codec_id);
   printf("\nopen_stream width:%d , height = %d\n",decoder_context->demux_data->cc->width,decoder_context->demux_data->cc->height);
-  printf("\nthe total number of frames are : %d\n",count);
 
   if (error != -1)
   {
@@ -341,7 +340,7 @@ int main (int argc, char **argv)
 
     (void)free_buffer (VDEC_BUFFER_TYPE_INPUT,decoder_context);
     (void)free_buffer (VDEC_BUFFER_TYPE_OUTPUT,decoder_context);
-     DEBUG_PRINT("\n input & output buffers free completed \n");
+    DEBUG_PRINT("\n input & output buffers free completed \n");
     if (decoder_context->inputBufferFile != NULL)
     {
       fclose (decoder_context->inputBufferFile);
@@ -396,7 +395,7 @@ int init_decoder ( struct video_decoder_context *init_decode )
     return -1;
   }
 
- /*Set the output format*/
+  /*Set the output format*/
   ioctl_msg.in = &output_format;
   ioctl_msg.out = NULL;
 
@@ -431,7 +430,7 @@ int init_decoder ( struct video_decoder_context *init_decode )
     return -1;
   }
 
-  DEBUG_PRINT("\n input Size=%d min count =%d actual count = %d, maxcount = %d,alignment = %d,buf_poolid= %ld,meta_buffer_size=%d",\
+  DEBUG_PRINT("\n input Size=%d min count =%d actual count = %d, maxcount = %d,alignment = %d,buf_poolid= %d,meta_buffer_size=%d",\
               init_decode->input_buffer.buffer_size,\
               init_decode->input_buffer.mincount,\
               init_decode->input_buffer.actualcount,\
@@ -466,7 +465,7 @@ int init_decoder ( struct video_decoder_context *init_decode )
     return -1;
   }
 
-  DEBUG_PRINT("\n output_buffer Size=%d min count =%d actual count = %d, maxcount = %d,alignment = %d,buf_poolid= %ld,meta_buffer_size=%d",\
+  DEBUG_PRINT("\n output_buffer Size=%d min count =%d actual count = %d, maxcount = %d,alignment = %d,buf_poolid= %d,meta_buffer_size=%d",\
               init_decode->output_buffer.buffer_size,\
               init_decode->output_buffer.mincount,\
               init_decode->output_buffer.actualcount,\
@@ -505,22 +504,19 @@ int init_decoder ( struct video_decoder_context *init_decode )
                   );
 
   if ( queue_ptr->ptr_cmdq == NULL ||
-     queue_ptr->ptr_dataq == NULL
-    )
+     queue_ptr->ptr_dataq == NULL)
   {
     return -1;
   }
   DEBUG_PRINT("\n create Threads");
   /*Create two threads*/
-    if ( (pthread_create (&init_decode->videothread_id,NULL,video_thread,
+  if ( (pthread_create (&init_decode->videothread_id,NULL,video_thread,
             init_decode) < 0) ||
          (pthread_create (&init_decode->asyncthread_id,NULL,async_thread,
-            init_decode) < 0)
-    )
+            init_decode) < 0))
   {
     return -1;
   }
-
   return 1;
 }
 
@@ -542,8 +538,8 @@ int free_buffer ( enum vdec_buffer buffer_dir,
 
   if (buffer_dir == VDEC_BUFFER_TYPE_INPUT && decode_context->ptr_inputbuffer)
   {
-      buffercount = decode_context->input_buffer.actualcount;
-      ptemp = decode_context->ptr_inputbuffer;
+    buffercount = decode_context->input_buffer.actualcount;
+    ptemp = decode_context->ptr_inputbuffer;
 
     for (i=0;i<buffercount;i++)
     {
@@ -595,35 +591,34 @@ int free_buffer ( enum vdec_buffer buffer_dir,
 
     for (i=0;i<buffercount;i++)
     {
-          if (ptemp [i].pmem_fd != -1)
-          {
-		setbuffers.buffer_type = VDEC_BUFFER_TYPE_OUTPUT;
-		memcpy (&setbuffers.buffer,&decode_context->ptr_outputbuffer[i],sizeof (struct vdec_bufferpayload));
-		ioctl_msg.in  = &setbuffers;
-		ioctl_msg.out = NULL;
+      if (ptemp [i].pmem_fd != -1)
+      {
+        setbuffers.buffer_type = VDEC_BUFFER_TYPE_OUTPUT;
+        memcpy (&setbuffers.buffer,&decode_context->ptr_outputbuffer[i],sizeof (struct vdec_bufferpayload));
+        ioctl_msg.in  = &setbuffers;
+        ioctl_msg.out = NULL;
 
-		if (ioctl (decode_context->video_driver_fd, VDEC_IOCTL_FREE_BUFFER,
+        if (ioctl (decode_context->video_driver_fd, VDEC_IOCTL_FREE_BUFFER,
 	          &ioctl_msg) < 0)
-	          {
-		          DEBUG_PRINT("\n Release output buffer failed in VCD");
-	          }
-            munmap ( ptemp [i].bufferaddr,ptemp [i].mmaped_size);
-            ptemp [i].bufferaddr = NULL;
-            close (ptemp [i].pmem_fd);
-          }
-	}
+        {
+          DEBUG_PRINT("\n Release output buffer failed in VCD");
+        }
+        munmap ( ptemp [i].bufferaddr,ptemp [i].mmaped_size);
+        ptemp [i].bufferaddr = NULL;
+        close (ptemp [i].pmem_fd);
+      }
+    }
     if (decode_context->ptr_respbuffer)
     {
       free (decode_context->ptr_respbuffer);
       decode_context->ptr_respbuffer = NULL;
-	}
-	if(decode_context->ptr_outputbuffer)
-	{
+    }
+    if(decode_context->ptr_outputbuffer)
+    {
       free (decode_context->ptr_outputbuffer);
       decode_context->ptr_outputbuffer = NULL;
-	}
+    }
   }
-
   return 1;
 }
 
@@ -637,13 +632,11 @@ int ion_allocate_buffer ( enum vdec_buffer buffer_dir,
   unsigned int buffercount = 0,i=0,alignedsize=0;
   unsigned int buffersize = 0;
   struct ion_allocation_data *alloc_data;
-//  struct ion_fd_data *fd_data;
   int rc = -1;
   int fd = -1;
   int pmem_fd = -1;
   unsigned char *buf_addr = NULL;
   int ii;
-//  struct enc_ion ion_data;
 
   if ( decode_context == NULL)
   {
@@ -653,96 +646,95 @@ int ion_allocate_buffer ( enum vdec_buffer buffer_dir,
 
   if ( buffer_dir == VDEC_BUFFER_TYPE_INPUT )
   {
-        /*Check if buffers are allocated*/
+    /*Check if buffers are allocated*/
     if (decode_context->ptr_inputbuffer != NULL)
     {
       DEBUG_PRINT ("\nallocate_buffer: decode_context->ptr_inputbuffer is set");
       return -1;
     }
-
-      DEBUG_PRINT("\n Allocate i/p buffer Header: Cnt(%d) Sz(%d) \n",
+    DEBUG_PRINT("\n Allocate i/p buffer Header: Cnt(%d) Sz(%d) \n",
                   decode_context->input_buffer.actualcount,decode_context->input_buffer.buffer_size);
 
-      decode_context->ptr_inputbuffer = (struct vdec_bufferpayload *) \
+    decode_context->ptr_inputbuffer = (struct vdec_bufferpayload *) \
           calloc ((sizeof (struct vdec_bufferpayload)),decode_context->input_buffer.actualcount);
-      if (decode_context->ptr_inputbuffer == NULL)
-      {
-       DEBUG_PRINT("\n ptr_inputbuffer allocated FAIL ---\n");
-       return -1;
-      }
-      decode_context->ip_buf_ion_info = (struct vdec_ion *) \
+    if (decode_context->ptr_inputbuffer == NULL)
+    {
+      DEBUG_PRINT("\n ptr_inputbuffer allocated FAIL ---\n");
+      return -1;
+    }
+    decode_context->ip_buf_ion_info = (struct vdec_ion *) \
              calloc ((sizeof (struct vdec_ion)),decode_context->input_buffer.actualcount);
 
-      if (decode_context->ip_buf_ion_info == NULL)
-      {
-        DEBUG_PRINT("\n ip_buf_ion_info allocated FAIL ---\n");
-        return -1;
-      }
-      for (i=0; i < decode_context->input_buffer.actualcount; i++)
-      {
-        decode_context->ptr_inputbuffer [i].pmem_fd = -1;
-        decode_context->ip_buf_ion_info[i].ion_device_fd = -1;
-      }
+    if (decode_context->ip_buf_ion_info == NULL)
+    {
+      DEBUG_PRINT("\n ip_buf_ion_info allocated FAIL ---\n");
+      return -1;
+    }
+    for (i=0; i < decode_context->input_buffer.actualcount; i++)
+    {
+      decode_context->ptr_inputbuffer [i].pmem_fd = -1;
+      decode_context->ip_buf_ion_info[i].ion_device_fd = -1;
+    }
 
-      for(i=0;i < decode_context->input_buffer.actualcount; i++)
-      {
-       struct ion_allocation_data *alloc_data = &decode_context->ip_buf_ion_info[i].ion_alloc_data;
-       struct ion_fd_data *fd_data            = &decode_context->ip_buf_ion_info[i].fd_ion_data;
-       fd = m_vdec_ion_devicefd;
-       alloc_data->len = decode_context->input_buffer.buffer_size;
-       alloc_data->flags = 0x1;
-       alloc_data->align = 2048;
-       alloc_data->heap_mask = 0x2000000;
+    for(i=0;i < decode_context->input_buffer.actualcount; i++)
+    {
+      struct ion_allocation_data *alloc_data = &decode_context->ip_buf_ion_info[i].ion_alloc_data;
+      struct ion_fd_data *fd_data            = &decode_context->ip_buf_ion_info[i].fd_ion_data;
+      fd = m_vdec_ion_devicefd;
+      alloc_data->len = decode_context->input_buffer.buffer_size;
+      alloc_data->flags = 0x1;
+      alloc_data->align = 2048;
+      alloc_data->heap_mask = 0x2000000;
 
-       rc = ioctl(fd,ION_IOC_ALLOC,alloc_data);
-       if (rc || !alloc_data->handle) {
+      rc = ioctl(fd,ION_IOC_ALLOC,alloc_data);
+      if (rc || !alloc_data->handle) {
 		DEBUG_PRINT("\n ION ALLOC failed, fd = %d, rc = %d, handle = 0x%p, "
                        "errno ", fd, rc, alloc_data->handle);
 		alloc_data->handle = NULL;
 		return -1;
-         }
-        DEBUG_PRINT("ION memory allocated successfully \n");
-	fd_data->handle = alloc_data->handle;
-	rc = ioctl(fd,ION_IOC_MAP,fd_data);
-	if (rc) {
-		DEBUG_PRINT("\n ION MAP failed, fd = %d, handle = 0x%p, errno =",
+      }
+      DEBUG_PRINT("ION memory allocated successfully \n");
+      fd_data->handle = alloc_data->handle;
+      rc = ioctl(fd,ION_IOC_MAP,fd_data);
+      if (rc) {
+        DEBUG_PRINT("\n ION MAP failed, fd = %d, handle = 0x%p, errno =",
 			fd, fd_data->handle);
-		fd_data->fd = -1;
-		return -1;
-	}
+        fd_data->fd = -1;
+        return -1;
+      }
 
-	decode_context->ip_buf_ion_info[i].ion_device_fd = fd;
-	pmem_fd = decode_context->ip_buf_ion_info[i].fd_ion_data.fd;
-	buf_addr = (unsigned char *)mmap(NULL,
+      decode_context->ip_buf_ion_info[i].ion_device_fd = fd;
+      pmem_fd = decode_context->ip_buf_ion_info[i].fd_ion_data.fd;
+      buf_addr = (unsigned char *)mmap(NULL,
           decode_context->input_buffer.buffer_size,
           PROT_READ|PROT_WRITE, MAP_SHARED, pmem_fd, 0);
-       if (buf_addr == MAP_FAILED)
-        {
-            pmem_fd = -1;
-            DEBUG_PRINT("\n Map Failed to allocate input buffer");
-            return -1;
-        }
-        decode_context->ptr_inputbuffer [i].bufferaddr = buf_addr;
-	    decode_context->ptr_inputbuffer [i].pmem_fd = pmem_fd;
-	    decode_context->ptr_inputbuffer [i].buffer_len = decode_context->input_buffer.buffer_size;
-	    decode_context->ptr_inputbuffer [i].mmaped_size = decode_context->input_buffer.buffer_size;
-	    decode_context->ptr_inputbuffer [i].offset = 0;
+      if (buf_addr == MAP_FAILED)
+      {
+        pmem_fd = -1;
+        DEBUG_PRINT("\n Map Failed to allocate input buffer");
+        return -1;
+      }
+      decode_context->ptr_inputbuffer [i].bufferaddr = buf_addr;
+      decode_context->ptr_inputbuffer [i].pmem_fd = pmem_fd;
+      decode_context->ptr_inputbuffer [i].buffer_len = decode_context->input_buffer.buffer_size;
+      decode_context->ptr_inputbuffer [i].mmaped_size = decode_context->input_buffer.buffer_size;
+      decode_context->ptr_inputbuffer [i].offset = 0;
 
-	    setbuffers.buffer_type = VDEC_BUFFER_TYPE_INPUT;
-	    memcpy (&setbuffers.buffer,&decode_context->ptr_inputbuffer [i],sizeof(struct vdec_bufferpayload));
-	    ioctl_msg.in  = &setbuffers;
-	    ioctl_msg.out = NULL;
+      setbuffers.buffer_type = VDEC_BUFFER_TYPE_INPUT;
+      memcpy (&setbuffers.buffer,&decode_context->ptr_inputbuffer [i],sizeof(struct vdec_bufferpayload));
+      ioctl_msg.in  = &setbuffers;
+      ioctl_msg.out = NULL;
 
-	    if (ioctl (decode_context->video_driver_fd,VDEC_IOCTL_SET_BUFFER,
+      if (ioctl (decode_context->video_driver_fd,VDEC_IOCTL_SET_BUFFER,
 	         &ioctl_msg) < 0)
-	    {
-	      DEBUG_PRINT("\n Set Buffers Failed");
-	      return -1;
-	    }
-	    DEBUG_PRINT("\ninput  ion_alloc: buf_addr = 0x%x, len = %d, size = %d, \n",\
+      {
+        DEBUG_PRINT("\n Set Buffers Failed");
+        return -1;
+      }
+      DEBUG_PRINT("\ninput  ion_alloc: buf_addr = %p, len = %d, size = %d, \n",\
 		buf_addr,decode_context->input_buffer.buffer_size,decode_context->input_buffer.buffer_size);
-  } /* for loop*/
-   DEBUG_PRINT ("\nInput buffers ion_allocate_buffer: Success");
+    }/* for loop*/
+    DEBUG_PRINT ("\nInput buffers ion_allocate_buffer: Success");
   } /* VDEC_BUFFER_TYPE_INPUT  */
   if( buffer_dir == VDEC_BUFFER_TYPE_OUTPUT )
   {
@@ -750,81 +742,81 @@ int ion_allocate_buffer ( enum vdec_buffer buffer_dir,
       decode_context->output_buffer.actualcount,
       decode_context->output_buffer.buffer_size);
 
-   decode_context-> ptr_outputbuffer = (struct vdec_bufferpayload *)\
+    decode_context-> ptr_outputbuffer = (struct vdec_bufferpayload *)\
       calloc (sizeof(struct vdec_bufferpayload),
       decode_context->output_buffer.actualcount);
 
-   decode_context->ptr_respbuffer = (struct vdec_output_frameinfo  *)\
+    decode_context->ptr_respbuffer = (struct vdec_output_frameinfo  *)\
       calloc (sizeof (struct vdec_output_frameinfo),
       decode_context->output_buffer.actualcount);
 
-   decode_context->op_buf_ion_info = (struct vdec_ion *)\
+    decode_context->op_buf_ion_info = (struct vdec_ion *)\
       calloc (sizeof(struct vdec_ion),
       decode_context->output_buffer.actualcount);
 
-   for(i=0; i < decode_context->output_buffer.actualcount ; i++)
-   {
-	decode_context->ptr_outputbuffer[i].pmem_fd = -1;
-        decode_context->op_buf_ion_info[i].ion_device_fd =-1;
-        /*Create a mapping between buffers*/
-        decode_context->ptr_respbuffer[i].client_data = (void *)\
+    for(i=0; i < decode_context->output_buffer.actualcount ; i++)
+    {
+      decode_context->ptr_outputbuffer[i].pmem_fd = -1;
+      decode_context->op_buf_ion_info[i].ion_device_fd =-1;
+      /*Create a mapping between buffers*/
+      decode_context->ptr_respbuffer[i].client_data = (void *)\
                                             &decode_context->ptr_outputbuffer[i];
-   }
+    }
     for (i=0; i< decode_context->output_buffer.actualcount; i++)
     {
-       struct ion_allocation_data *alloc_data = &decode_context->op_buf_ion_info[i].ion_alloc_data;
-       struct ion_fd_data *fd_data            = &decode_context->op_buf_ion_info[i].fd_ion_data;
-       fd = m_vdec_ion_devicefd;
-       alloc_data->len = decode_context->output_buffer.buffer_size;
-       alloc_data->flags = 0x1;
-       alloc_data->align = 8192;
-       alloc_data->heap_mask = 0x2000000;
-       rc = ioctl(fd,ION_IOC_ALLOC,alloc_data);
+      struct ion_allocation_data *alloc_data = &decode_context->op_buf_ion_info[i].ion_alloc_data;
+      struct ion_fd_data *fd_data            = &decode_context->op_buf_ion_info[i].fd_ion_data;
+      fd = m_vdec_ion_devicefd;
+      alloc_data->len = decode_context->output_buffer.buffer_size;
+      alloc_data->flags = 0x1;
+      alloc_data->align = 8192;
+      alloc_data->heap_mask = 0x2000000;
+      rc = ioctl(fd,ION_IOC_ALLOC,alloc_data);
 
-	if (rc || !alloc_data->handle) {
-		DEBUG_PRINT("\n ION ALLOC failed, fd = %d, rc = %d, handle = 0x%p, "
+      if (rc || !alloc_data->handle) {
+        DEBUG_PRINT("\n ION ALLOC failed, fd = %d, rc = %d, handle = 0x%p, "
                        "errno ", fd, rc, alloc_data->handle);
-		alloc_data->handle = NULL;
-		return -1;
-	}
-	fd_data->handle = alloc_data->handle;
-	rc = ioctl(fd,ION_IOC_MAP,fd_data);
+        alloc_data->handle = NULL;
+        return -1;
+      }
+      fd_data->handle = alloc_data->handle;
+      rc = ioctl(fd,ION_IOC_MAP,fd_data);
 	if (rc) {
 		DEBUG_PRINT("\n ION MAP failed, fd = %d, handle = 0x%p, errno",
 				fd, fd_data->handle);
-	fd_data->fd = -1;
+        fd_data->fd = -1;
 	return -1;
-	}
+      }
 
-	decode_context->op_buf_ion_info[i].ion_device_fd = fd;
-	pmem_fd = decode_context->op_buf_ion_info[i].fd_ion_data.fd;
-	buf_addr = (unsigned char *)mmap(NULL,
+      decode_context->op_buf_ion_info[i].ion_device_fd = fd;
+      pmem_fd = decode_context->op_buf_ion_info[i].fd_ion_data.fd;
+      buf_addr = (unsigned char *)mmap(NULL,
           decode_context->output_buffer.buffer_size,
           PROT_READ|PROT_WRITE, MAP_SHARED, pmem_fd, 0);
-       if (buf_addr == MAP_FAILED)
-        {
-            pmem_fd = -1;
-            DEBUG_PRINT("\n Map Failed to allocate input buffer");
-            return -1;
-        }
-        decode_context->ptr_outputbuffer [i].bufferaddr = buf_addr;
-	    decode_context->ptr_outputbuffer [i].pmem_fd = pmem_fd;
-	    decode_context->ptr_outputbuffer [i].buffer_len = decode_context->output_buffer.buffer_size;
-	    decode_context->ptr_outputbuffer [i].mmaped_size = decode_context->output_buffer.buffer_size;
-	    decode_context->ptr_outputbuffer [i].offset = 0;
+      if (buf_addr == MAP_FAILED)
+      {
+        pmem_fd = -1;
+        DEBUG_PRINT("\n Map Failed to allocate input buffer");
+        return -1;
+      }
+      decode_context->ptr_outputbuffer [i].bufferaddr = buf_addr;
+      decode_context->ptr_outputbuffer [i].pmem_fd = pmem_fd;
+      decode_context->ptr_outputbuffer [i].buffer_len = decode_context->output_buffer.buffer_size;
+      decode_context->ptr_outputbuffer [i].mmaped_size = decode_context->output_buffer.buffer_size;
+      decode_context->ptr_outputbuffer [i].offset = 0;
 
-	    setbuffers.buffer_type = VDEC_BUFFER_TYPE_OUTPUT;
-	    memcpy (&setbuffers.buffer,&decode_context->ptr_outputbuffer [i],sizeof(struct vdec_bufferpayload));
-	    ioctl_msg.in  = &setbuffers;
-	    ioctl_msg.out = NULL;
+      setbuffers.buffer_type = VDEC_BUFFER_TYPE_OUTPUT;
+      memcpy (&setbuffers.buffer,&decode_context->ptr_outputbuffer [i],sizeof(struct vdec_bufferpayload));
+      ioctl_msg.in  = &setbuffers;
+      ioctl_msg.out = NULL;
 
-	    if (ioctl (decode_context->video_driver_fd,VDEC_IOCTL_SET_BUFFER,
+      if (ioctl (decode_context->video_driver_fd,VDEC_IOCTL_SET_BUFFER,
 	         &ioctl_msg) < 0)
-	    {
-	      DEBUG_PRINT("\n Set Buffers Failed");
-	      return -1;
-	    }
-	DEBUG_PRINT("\noutput ion_alloc: buf_addr = 0x%x, len = %d, size = %d, \n",\
+      {
+        DEBUG_PRINT("\n Set Buffers Failed");
+        return -1;
+      }
+      DEBUG_PRINT("\noutput ion_alloc: buf_addr = %p, len = %d, size = %d, \n",\
 		buf_addr,decode_context->output_buffer.buffer_size,decode_context->output_buffer.buffer_size);
 
     } /* for loop */
@@ -1016,7 +1008,7 @@ int deinit_decoder (struct video_decoder_context *init_decode)
   DEBUG_PRINT("\n all threads are closed");
   return 1;
 }
-int test_vdec_alloc_h264_mv(void *context)
+int vdec_alloc_h264_mv(void *context)
 {
   int pmem_fd = -1,fd=-1,rc=-1;
   int width, height, size, alignment;
@@ -1054,41 +1046,41 @@ int test_vdec_alloc_h264_mv(void *context)
   DEBUG_PRINT("\nEntered vdec_alloc_h264_mv act_width: %d, act_height: %d, size: %d, alignment %d",
                    decode_context->video_resoultion.frame_width, decode_context->video_resoultion.frame_height,size,alignment);
 
-       struct ion_allocation_data *alloc_data = &decode_context->h264_mv.ion_alloc_data;
-       struct ion_fd_data *fd_data            = &decode_context->h264_mv.fd_ion_data;
-       fd = m_vdec_ion_devicefd;
-       alloc_data->len = size;
-       alloc_data->flags = 0x1;
-       alloc_data->align = 8196;
-       alloc_data->heap_mask = 0x2000000;
-       rc = ioctl(fd,ION_IOC_ALLOC,alloc_data);
-       if (rc || !alloc_data->handle) {
-		DEBUG_PRINT("\n ION ALLOC failed, fd = %d, rc = %d, handle = 0x%p, "
+  struct ion_allocation_data *alloc_data = &decode_context->h264_mv.ion_alloc_data;
+  struct ion_fd_data *fd_data            = &decode_context->h264_mv.fd_ion_data;
+  fd = m_vdec_ion_devicefd;
+  alloc_data->len = size;
+  alloc_data->flags = 0x1;
+  alloc_data->align = 8196;
+  alloc_data->heap_mask = 0x2000000;
+  rc = ioctl(fd,ION_IOC_ALLOC,alloc_data);
+  if (rc || !alloc_data->handle) {
+    DEBUG_PRINT("\n ION ALLOC failed, fd = %d, rc = %d, handle = 0x%p, "
                        "errno ", fd, rc, alloc_data->handle);
-		alloc_data->handle = NULL;
-		return -1;
-         }
-	fd_data->handle = alloc_data->handle;
-	rc = ioctl(fd,ION_IOC_MAP,fd_data);
-	if (rc) {
-		DEBUG_PRINT("\n ION MAP failed, fd = %d, handle = 0x%p, errno =",
+    alloc_data->handle = NULL;
+    return -1;
+  }
+  fd_data->handle = alloc_data->handle;
+  rc = ioctl(fd,ION_IOC_MAP,fd_data);
+  if (rc) {
+    DEBUG_PRINT("\n ION MAP failed, fd = %d, handle = 0x%p, errno =",
 			fd, fd_data->handle);
-		fd_data->fd = -1;
-		return -1;
-	}
-	decode_context->h264_mv.ion_device_fd = fd;
-	pmem_fd = decode_context->h264_mv.fd_ion_data.fd;
+    fd_data->fd = -1;
+    return -1;
+  }
+  decode_context->h264_mv.ion_device_fd = fd;
+  pmem_fd = decode_context->h264_mv.fd_ion_data.fd;
 
-      buf_addr = mmap(NULL, size,
+  buf_addr = mmap(NULL, size,
                    PROT_READ | PROT_WRITE,
                    MAP_SHARED, pmem_fd, 0);
 
-      if (buf_addr == (void*) MAP_FAILED)
-      {
-        pmem_fd = -1;
-        DEBUG_PRINT("Error returned in allocating recon buffers buf_addr: %p\n",buf_addr);
-        return -1;
-      }
+  if (buf_addr == (void*) MAP_FAILED)
+  {
+    pmem_fd = -1;
+    DEBUG_PRINT("Error returned in allocating recon buffers buf_addr: %p\n",buf_addr);
+    return -1;
+  }
   DEBUG_PRINT("Allocated virt:%p, FD: %d of size %d count: %d", buf_addr,
                    pmem_fd, size, decode_context->output_buffer.actualcount);
 
@@ -1140,7 +1132,7 @@ int allocate_reconfig_buff(void *context)
     return -1;
   }
 
-  DEBUG_PRINT("\n 2nd time output_buffer Size=%d min count =%d actual count = %d, maxcount = %d,alignment = %d,buf_poolid= %ld,meta_buffer_size=%d\n\n",\
+  DEBUG_PRINT("\n 2nd time output_buffer Size=%d min count =%d actual count = %d, maxcount = %d,alignment = %d,buf_poolid= %d,meta_buffer_size=%d\n\n",\
               decode_context->output_buffer.buffer_size,\
               decode_context->output_buffer.mincount,\
               decode_context->output_buffer.actualcount,\
@@ -1148,7 +1140,7 @@ int allocate_reconfig_buff(void *context)
               decode_context->output_buffer.alignment,\
               decode_context->output_buffer.buf_poolid,\
               decode_context->output_buffer.meta_buffer_size);
-   test_vdec_alloc_h264_mv(decode_context);
+   vdec_alloc_h264_mv(decode_context);
    if ((ion_allocate_buffer(VDEC_BUFFER_TYPE_OUTPUT,
                       decode_context)== -1))
    {
@@ -1215,10 +1207,8 @@ static void* video_thread (void *context)
           DEBUG_PRINT("\n FATAL ERROR ");
           break;
         case VDEC_MSG_RESP_INPUT_FLUSHED:
-//          DEBUG_PRINT("\n Input Buffer Flushed");
           break;
         case VDEC_MSG_RESP_OUTPUT_FLUSHED:
-//          DEBUG_PRINT("\n Output buffer Flushed");
           break;
         case VDEC_MSG_RESP_START_DONE:
           DEBUG_PRINT("\n recived start done command");
@@ -1285,22 +1275,21 @@ static void* video_thread (void *context)
           break;
 
         case VDEC_MSG_EVT_CONFIG_CHANGED:
-        reconfig =1;
+          reconfig =1;
 
-	ioctl_msg.in = &decode_context->output_buffer;
-	ioctl_msg.out = NULL;
-	if (ioctl(decode_context->video_driver_fd, VDEC_IOCTL_CMD_FLUSH, &ioctl_msg) < 0)
-	{
-		DEBUG_PRINT("\n >>>>>>>>>>> Flush Port (%d) Failed ");
-	}
-	(void)free_buffer(VDEC_BUFFER_TYPE_OUTPUT,decode_context);
-	break;
+          ioctl_msg.in = &decode_context->output_buffer;
+          ioctl_msg.out = NULL;
+          if (ioctl(decode_context->video_driver_fd, VDEC_IOCTL_CMD_FLUSH, &ioctl_msg) < 0)
+          {
+	    DEBUG_PRINT("\n >>>>>>>>>>> Flush Port  Failed ");
+          }
+          (void)free_buffer(VDEC_BUFFER_TYPE_OUTPUT,decode_context);
+          break;
 
         case VDEC_MSG_RESP_OUTPUT_BUFFER_DONE:
          outputbuffer = (struct vdec_output_frameinfo *)\
                               queueitem->clientdata;
-         DEBUG_PRINT("\n OUTPUT_BUFFER_DONE and send the same to FILL: %p",outputbuffer->bufferaddr);
-         if (outputbuffer == NULL || outputbuffer->bufferaddr == NULL ||
+          if (outputbuffer == NULL || outputbuffer->bufferaddr == NULL ||
                    outputbuffer->client_data == NULL
            )
          {
@@ -1435,7 +1424,6 @@ static void* async_thread (void *context)
         queueitem.status = vdec_msg.status_code;
         queueitem.clientdata = (void *)\
             vdec_msg.msgdata.input_frame_clientdata;
-       DEBUG_PRINT("\n ----------------------- ioctl INPUT_BUFFER_DONE ");
         break;
 
       case VDEC_MSG_RESP_OUTPUT_FLUSHED:
@@ -1457,8 +1445,7 @@ static void* async_thread (void *context)
         outputframe->len = vdec_msg.msgdata.output_frame.len;
         outputframe->time_stamp = vdec_msg.msgdata.output_frame.time_stamp;
         queueitem.clientdata = (void *)outputframe;
-        DEBUG_PRINT ("\n *********************  ioctl OUTPUT_BUFFER_DONE Client Data value Copy %p",queueitem.clientdata);
-       break;
+        break;
       default:
         DEBUG_PRINT("\nIn Default of get next message %d",vdec_msg.msgcode);
         queueitem.cmd = vdec_msg.msgcode;
@@ -1712,7 +1699,7 @@ static int Read_Buffer_From_DAT_File(unsigned char *dataptr, unsigned int length
   inputFrameSize[cnt]='\0';
   frameSize = atoi(inputFrameSize);
   //length = 0;
-  DEBUG_PRINT ("\n Frame Size is %d",frameSize);
+  DEBUG_PRINT ("\n Frame Size is %ld",frameSize);
 
   /* get the frame length */
   fseek(inputBufferFile, -1, SEEK_CUR);
