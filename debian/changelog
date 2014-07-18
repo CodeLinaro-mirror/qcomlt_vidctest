@@ -1,0 +1,5 @@
+vidctest (0.1+20140718-1ubuntu1) trusty; urgency=medium
+
+  * Initial debianization
+
+ -- Nicolas Dechesne <nicolas.dechesne@linaro.org>  Fri, 18 Jul 2014 13:02:28 +0000

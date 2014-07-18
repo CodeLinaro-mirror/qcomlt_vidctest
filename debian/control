@@ -1,0 +1,23 @@
+Source: vidctest
+Section: utils
+Priority: optional
+Maintainer: Nicolas Dechesne <nicolas.dechesne@linaro.org>
+Build-Depends: cdbs,
+               debhelper (>= 7),
+               libtool,
+               pkg-config,
+               dh-autoreconf,
+               libavformat-dev,
+               libavutil-dev,
+               libavcodec-dev
+Standards-Version: 3.9.2
+Vcs-Git: http://git.linaro.org/git/landing-teams/working/qualcomm/vidctest.git
+Homepage: https://git.linaro.org/landing-teams/working/qualcomm/vidctest.git
+
+Package: vidctest
+Architecture: any
+Section: utils
+Priority: optional
+Depends: ${shlibs:Depends},
+         ${misc:Depends}
+Description: Test application for QCOM APQ8064 H/w video codecs
