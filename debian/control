@@ -15,7 +15,7 @@ Vcs-Git: http://git.linaro.org/git/landing-teams/working/qualcomm/vidctest.git
 Homepage: https://git.linaro.org/landing-teams/working/qualcomm/vidctest.git
 
 Package: vidctest
-Architecture: any
+Architecture: armhf
 Section: utils
 Priority: optional
 Depends: ${shlibs:Depends},
