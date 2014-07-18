@@ -1,0 +1,13 @@
+For the packaging, both the upstream and the debianization are maintained in the
+same git tree. The branch 'master' is the clean upstream branch, and branch
+'debian' is where the debianization happens.
+
+To generate the debian/changelog run:
+
+gbp dch --auto --release debian/
+
+For upstream work, just commit in master, no change.
+
+To import a new upstream version:
+ 1- tag it with v<VERSION>, and make sure that <VERSION> matches the changelog
+ 2- merge master in debian branch
